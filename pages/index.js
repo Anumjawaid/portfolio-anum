@@ -25,6 +25,8 @@ export default function Home({ industries }) {
     <>
       <Head>
         <title>Anum Jawaid — Custom Web &amp; Wix Velo Development</title>
+        <link rel="icon" href="/public/favicon.ico" />
+        
         <meta name="description" content="Split-payment marketplaces, RBAC, Firebase architecture, and custom API integrations — Wix Velo and full MERN builds for international clients." />
       </Head>
       <Nav />
