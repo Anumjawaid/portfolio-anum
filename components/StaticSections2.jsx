@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { COLORS, CALENDLY_URL, EMAIL } from "../styles/theme";
+import { COLORS, CALENDLY_URL, EMAIL, COUNTRY_CODES } from "../styles/theme";
 import Eyebrow from "./Eyebrow";
 import Reveal from "./Reveal";
 import { Calendar, Quote, Star } from "lucide-react";
@@ -68,6 +68,9 @@ export function Reach() {
 
 export function QualifyForm() {
   const [reason, setReason] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [phone, setPhone] = useState("");
+const [phoneCountryCode, setPhoneCountryCode] = useState("+44");
   const [marketplaceDetail, setMarketplaceDetail] = useState("2");
   const [rbacDetail, setRbacDetail] = useState("2-3");
   const [integrationDetail, setIntegrationDetail] = useState("");
@@ -79,26 +82,35 @@ export function QualifyForm() {
   const fieldStyle = { width: "100%", background: COLORS.paper, border: `1px solid ${COLORS.lineStrong}`, color: COLORS.ink, padding: "12px 14px", borderRadius: 2, fontFamily: "Inter, sans-serif", fontSize: 14.5 };
   const labelStyle = { display: "block", fontSize: 12.5, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: COLORS.inkSoft, marginBottom: 9 };
 
-  function submitForm() {
-    const reasonLabel = {
-      marketplace: "A marketplace or multi-party payment system",
-      rbac: "Different user roles/permissions on one site",
-      integration: "Connecting my site to another tool or API",
-      audit: "My current site is slow, broken, or hard to maintain",
-      feature: "A specific custom feature (uploads, interactivity, etc.)",
-      unsure: "Not sure yet — I need advice",
-    }[reason] || reason;
+  async function submitForm() {
+  const reasonLabel = {
+    marketplace: "A marketplace or multi-party payment system",
+    rbac: "Different user roles/permissions on one site",
+    integration: "Connecting my site to another tool or API",
+    audit: "My current site is slow, broken, or hard to maintain",
+    feature: "A specific custom feature (uploads, interactivity, etc.)",
+    unsure: "Not sure yet — I need advice",
+  }[reason] || reason;
 
-    let detailLine = "";
-    if (reason === "marketplace") detailLine = `Split detail: ${marketplaceDetail} parties`;
-    if (reason === "rbac") detailLine = `Role detail: ${rbacDetail}`;
-    if (reason === "integration") detailLine = `Connecting to: ${integrationDetail}`;
-    if (reason === "audit") detailLine = `Current site built on: ${auditDetail}`;
+  let detailLine = "";
+  if (reason === "marketplace") detailLine = `Split detail: ${marketplaceDetail} parties`;
+  if (reason === "rbac") detailLine = `Role detail: ${rbacDetail}`;
+  if (reason === "integration") detailLine = `Connecting to: ${integrationDetail}`;
+  if (reason === "audit") detailLine = `Current site built on: ${auditDetail}`;
 
-    const subject = encodeURIComponent(`Project inquiry: ${reasonLabel}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nWhat they need: ${reasonLabel}\n${detailLine ? detailLine + "\n" : ""}\nBrief:\n${brief}`);
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  setStatus("sending");
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone: phone ? `${phoneCountryCode} ${phone}` : "", reasonLabel, detailLine, brief }),
+    });
+    if (!res.ok) throw new Error("Send failed");
+    setStatus("sent");
+  } catch (err) {
+    setStatus("error");
   }
+}
 
   return (
     <section id="start" style={{ padding: "88px 0", background: COLORS.paper2 }}>
@@ -161,12 +173,22 @@ export function QualifyForm() {
 
             <div style={{ marginBottom: 22 }}><label style={labelStyle}>Your name</label><input style={fieldStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></div>
             <div style={{ marginBottom: 22 }}><label style={labelStyle}>Email</label><input type="email" style={fieldStyle} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /></div>
+            <div style={{ marginBottom: 22 }}>
+  <label style={labelStyle}>Phone (optional)</label>
+  <div style={{ display: "flex", gap: 8 }}>
+    <select style={{ ...fieldStyle, width: 150, flexShrink: 0 }} value={phoneCountryCode} onChange={(e) => setPhoneCountryCode(e.target.value)}>
+      {COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+    </select>
+    <input type="tel" style={fieldStyle} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="7123 456789" />
+  </div>
+</div>
             <div style={{ marginBottom: 22 }}><label style={labelStyle}>Anything else worth knowing up front</label><textarea style={{ ...fieldStyle, minHeight: 90, resize: "vertical" }} value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="Timeline, budget range, links to what exists today." /></div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-              <button onClick={submitForm} className="btn-pop" style={{ fontSize: 14.5, fontWeight: 600, background: COLORS.accent, color: "#fff", padding: "15px 26px", borderRadius: 2, border: "none", cursor: "pointer" }}>
-                Send this
-              </button>
+              <button onClick={submitForm} disabled={status === "sending"} className="btn-pop" style={{ fontSize: 14.5, fontWeight: 600, background: COLORS.accent, color: "#fff", padding: "15px 26px", borderRadius: 2, border: "none", cursor: status === "sending" ? "wait" : "pointer", opacity: status === "sending" ? 0.7 : 1 }}>
+  {status === "sending" ? "Sending…" : status === "sent" ? "Sent ✓" : "Send this"}
+</button>
+{status === "error" && <span style={{ fontSize: 13, color: "#c0392b" }}>Something went wrong — try again, or email directly.</span>}
               <a href={CALENDLY_URL} target="_blank" rel="noreferrer" className="btn-pop" style={{ fontSize: 14.5, fontWeight: 600, background: "transparent", color: COLORS.ink, padding: "15px 26px", borderRadius: 2, border: `1px solid ${COLORS.lineStrong}`, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 }}>
                 <Calendar size={15} /> Or book a call directly
               </a>
