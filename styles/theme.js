@@ -14,13 +14,13 @@ export const COLORS = {
 
 export const CALENDLY_URL = "https://calendly.com/anum-jawaid"; // TODO: replace with real Calendly link
 export const EMAIL = "anum@anumjawaid.org";
-export const WHATSAPP_NUMBER = "923001234567"; // TODO: replace — country code + number, no + no spaces, e.g. UK 07123456789 → "447123456789"
+export const WHATSAPP_NUMBER = "+46 72 784 94 79"; // TODO: replace — country code + number, no + no spaces, e.g. UK 07123456789 → "447123456789"
 
 export const SOCIAL_LINKS = {
   linkedin: "https://linkedin.com/in/REPLACE_ME",
-  upwork: "https://www.upwork.com/freelancers/REPLACE_ME",
+  upwork: "https://upwork.com/freelancers/anumjawaid",
   wixMarketplace: "https://www.wix.com/studio/community/partners/anum-jawaid", // already real, from earlier
-  instagram: "https://instagram.com/REPLACE_ME",
+  instagram: "https://www.instagram.com/_anumjawaid/",
 };
 
 export const COUNTRY_CODES = [
